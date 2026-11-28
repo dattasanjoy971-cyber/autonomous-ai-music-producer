@@ -29,6 +29,16 @@ aamp arrange ./my-vocal.wav --instruments "piano,guitar,bass,drums,pad" --style 
 
 The command analyzes the vocal locally, sends only compact timing/pitch features to the AI director, validates its structured song plan, and renders a multi-track MIDI backing arrangement. Import the original vocal WAV and generated MIDI into n-Track Studio, then assign sounds to the MIDI tracks.
 
+## Render WAV stems and master mix
+
+Install FluidSynth on the machine running the producer and provide a licensed SoundFont file (`.sf2`). Then run:
+
+```bash
+aamp render output/backing.mid --soundfont /path/to/your-soundfont.sf2 --out-dir output/rendered
+```
+
+The renderer creates one WAV file per MIDI instrument track and a stereo mastered mix using a conservative high-pass, compression, subtle reverb and limiter chain. SoundFont quality determines much of the instrument sound. This is a practical first rendering/mastering chain, not a substitute for professional listening and final mastering decisions.
+
 ## Current capability boundary
 
 This milestone is a meaningful AI arrangement foundation, not yet a finished one-click commercial producer. MIDI notes and General MIDI program hints are not rendered instrument audio. High-quality audio stems, vocal-aware harmony inference beyond the model's plan, lyric/emotion understanding, final automatic mixing/mastering, a hosted Android upload interface, and direct live control of n-Track Android are not implemented yet. These must be built and tested before claiming finished audio production.
