@@ -17,6 +17,7 @@ input[type=password],input[type=text],input[type=file]{width:100%;background:#0d
 button,.download{display:inline-block;border:0;border-radius:11px;padding:14px 18px;background:#a8c7ff;color:#081326;font-weight:800;font-size:15px;text-decoration:none;cursor:pointer;width:100%;margin-top:18px}
 button:disabled{opacity:.55;cursor:wait}.status{white-space:pre-wrap;border-radius:12px;background:#0d1526;padding:14px;margin-top:16px;color:#c9d8ef;min-height:50px}
 .small{font-size:12px;color:#8394af}.ok{color:#9ee6b4}.error{color:#ffaaa7}
+.steps{padding-left:20px;color:#c9d8ef;line-height:1.65}.steps li{margin:7px 0}.steps code{color:#b8d2ff}
 @media(min-width:560px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
 </head>
@@ -51,6 +52,16 @@ button:disabled{opacity:.55;cursor:wait}.status{white-space:pre-wrap;border-radi
 <button id="start">Analyze vocal & create arrangement</button>
 <div id="status" class="status" aria-live="polite">Ready when you are.</div>
 <div id="download"></div>
+</section>
+<section class="panel">
+<strong>After downloading: connect to n-Track Studio</strong>
+<ol class="steps">
+<li>Extract the downloaded ZIP in Android Files / My Files.</li>
+<li>Open <code>ntrack-import</code>. Import <code>00-full-arrangement.mid</code> for all parts, or import the numbered MIDI files one by one.</li>
+<li>In n-Track, use Add Track → Import audio/file (wording may vary) and select a <code>.mid</code> file.</li>
+<li>Double-tap a MIDI part to open Piano Roll. Edit notes, timing, length and velocity; choose the instrument sound in n-Track.</li>
+</ol>
+<p class="hint">This is a Standard MIDI file handoff, not a native n-Track plugin or live in-app AI button.</p>
 </section>
 <p class="small">Private beta · Keep your access token private. Do not share the studio link with anyone you do not trust.</p>
 </main>
