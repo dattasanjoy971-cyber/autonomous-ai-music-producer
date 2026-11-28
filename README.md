@@ -37,37 +37,32 @@ Install FluidSynth on the machine running the producer and provide a licensed So
 aamp render output/backing.mid --soundfont /path/to/your-soundfont.sf2 --out-dir output/rendered
 ```
 
-The renderer creates one WAV file per MIDI instrument track and a stereo mastered mix using a conservative high-pass, compression, subtle reverb and limiter chain. SoundFont quality determines much of the instrument sound. This is a practical first rendering/mastering chain, not a substitute for professional listening and final mastering decisions.
+The renderer creates one WAV file per MIDI instrument track and a stereo mix using a conservative high-pass, compression, subtle reverb and limiter chain. SoundFont quality determines much of the instrument sound. This is a practical first rendering chain, not a substitute for professional listening and final mastering decisions.
 
 ## Android-friendly upload studio (private beta)
 
-A small responsive web interface and upload API are included. It accepts a vocal file, selected instruments and a production brief, then runs the vocal analyzer, AI arrangement director and MIDI renderer as a background job. The browser downloads a ZIP containing the complete multitrack MIDI, a separate editable MIDI file for each instrument, an import manifest and vocal analysis. If a licensed SoundFont is configured on the server and FluidSynth is available, WAV stems and a stereo mix are included too.
+A responsive web interface and upload API accept a vocal file, selected instruments and a production brief, then run the vocal analyzer, AI arrangement director and MIDI renderer as a background job. The browser downloads a ZIP containing the complete multitrack MIDI, a separate editable MIDI file for each instrument, an import manifest and vocal analysis. If a licensed SoundFont is configured on the server and FluidSynth is available, WAV stems and a stereo mix are included too.
 
 ### Deploy
 
 - Deploy this repository using the included `Dockerfile` and `render.yaml` (or any Docker host).
 - Configure `OPENAI_API_KEY` as a secret environment variable on the host. Never put it in the browser or GitHub source.
-- The host must also set `AAMP_WEB_TOKEN` to a private access token. The web UI asks for this token; all API and download routes require it.
+- Set `AAMP_WEB_TOKEN` to a private access token. The Render Blueprint can generate one; keep it private.
 - Open the deployed service URL on Android Chrome. Choose your vocal, instruments and production direction, then download the result ZIP.
-- For WAV stems, install/provide FluidSynth and set `AAMP_SOUNDFONT` to a licensed SoundFont path on the host.
+- For WAV stems, provide FluidSynth and set `AAMP_SOUNDFONT` to a licensed SoundFont path on the host.
 
 Install locally with `pip install -e ".[dev,audio,ai,web]"` and run `uvicorn aamp.webapp:app --host 0.0.0.0 --port 8000`.
 
-**Hosting note:** this first web studio stores job state in process memory and working files on the host's local disk. Use one server instance and persistent storage for a dependable private beta; a restart clears active job status. Free hosting may sleep or run out of memory on long recordings. It is not deployed yet, and a hosting account plus API key are needed to make it available online.
+**Hosting note:** this first web studio stores job state in process memory and working files on the host's local disk. Use one server instance; a restart clears active job status. Free hosting may sleep or run out of memory on long recordings. The repository includes deployment configuration, but merging code does not deploy it automatically. A hosting account and server-side API key are needed to make it available online.
+
+## n-Track Android connection
+
+See [Android connection guide](docs/ANDROID_NTRACK_CONNECTION.md) for the complete vocal-upload, ZIP-extraction, MIDI-import and Piano Roll workflow.
 
 ## Current capability boundary
 
-This milestone is a meaningful AI arrangement foundation, not yet a finished one-click commercial producer. MIDI notes and General MIDI program hints are not rendered instrument audio. High-quality audio stems, vocal-aware harmony inference beyond the model's plan, lyric/emotion understanding, final automatic mixing/mastering, a hosted Android upload interface, and direct live control of n-Track Android are not implemented yet. These must be built and tested before claiming finished audio production.
-
-## n-Track workflow
-
-1. Record or export your dry vocal as WAV.
-2. Run the AI arrangement command and choose the instruments and broad style.
-3. Transfer the vocal WAV and generated MIDI to Android.
-4. Import `ntrack-import/00-full-arrangement.mid` to bring in the complete arrangement, or import the individual MIDI files in `ntrack-import/` if you want to add tracks one at a time.
-5. Open each MIDI region in n-Track's Piano Roll to edit notes, timing and velocity; assign or change instrument sounds as desired.
-6. Keep the original vocal WAV in the project, then mix and export from n-Track.
+This milestone is an AI arrangement foundation with an Android-friendly upload interface and Standard MIDI handoff. It is not yet a finished one-click commercial producer. The hosted studio is not deployed by this repository change. Persistent job storage, advanced vocal harmony/lyric/emotion intelligence, professional adaptive mastering and direct live control of n-Track Android remain future milestones. MIDI notes and General MIDI program hints are editable events; the final sound depends on the instruments selected in n-Track or the configured SoundFont renderer.
 
 ## Privacy
 
-Vocal analysis runs locally. The AI director receives derived timing/pitch features and selected production preferences, not the original audio file. Do not commit vocal recordings, API keys or private project files to GitHub.
+Vocal analysis runs locally within the processing service. The AI director receives derived timing/pitch features and selected production preferences, not the original audio file. The uploaded vocal file is removed after processing. Do not commit vocal recordings, API keys or private project files to GitHub.
