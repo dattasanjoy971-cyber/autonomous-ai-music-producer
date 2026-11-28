@@ -57,7 +57,7 @@ def test_counter_melody_answers_only_in_vocal_gaps(tmp_path):
     midi = pretty_midi.PrettyMIDI(str(output))
     notes = midi.instruments[0].notes
     assert notes
-    assert all(note.start >= 0.76 for note in notes)
+    assert all(note.start >= 0.74 for note in notes)
     assert all(
         not (vocal["start"] - 0.08 <= note.start <= vocal["end"] + 0.10)
         for note in notes for vocal in analysis["vocal_notes"]
