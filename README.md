@@ -27,7 +27,7 @@ pip install -e ".[dev,audio,ai]"
 aamp arrange ./my-vocal.wav --instruments "piano,guitar,bass,drums,pad" --style "emotional Bangla pop, intimate verse, wide cinematic chorus"
 ```
 
-The command analyzes the vocal locally, sends only compact timing/pitch features to the AI director, validates its structured song plan, and renders a multi-track MIDI backing arrangement. Import the original vocal WAV and generated MIDI into n-Track Studio, then assign sounds to the MIDI tracks.
+The command analyzes the vocal locally, sends only compact timing/pitch features to the AI director, validates its structured song plan, and renders a multi-track MIDI backing arrangement. The MIDI contains separately named instrument tracks. The n-Track export utility also creates one standalone MIDI file per instrument, so you can import either the complete arrangement or individual tracks. MIDI notes, timing and velocity remain editable in n-Track's MIDI/Piano Roll editor.
 
 ## Render WAV stems and master mix
 
@@ -41,7 +41,7 @@ The renderer creates one WAV file per MIDI instrument track and a stereo mastere
 
 ## Android-friendly upload studio (private beta)
 
-A small responsive web interface and upload API are included. It accepts a vocal file, selected instruments and a production brief, then runs the vocal analyzer, AI arrangement director and MIDI renderer as a background job. The browser downloads a ZIP containing the MIDI arrangement and analysis. If a licensed SoundFont is configured on the server and FluidSynth is available, WAV stems and a stereo mix are included too.
+A small responsive web interface and upload API are included. It accepts a vocal file, selected instruments and a production brief, then runs the vocal analyzer, AI arrangement director and MIDI renderer as a background job. The browser downloads a ZIP containing the complete multitrack MIDI, a separate editable MIDI file for each instrument, an import manifest and vocal analysis. If a licensed SoundFont is configured on the server and FluidSynth is available, WAV stems and a stereo mix are included too.
 
 ### Deploy
 
@@ -64,8 +64,9 @@ This milestone is a meaningful AI arrangement foundation, not yet a finished one
 1. Record or export your dry vocal as WAV.
 2. Run the AI arrangement command and choose the instruments and broad style.
 3. Transfer the vocal WAV and generated MIDI to Android.
-4. Import both into n-Track Studio and assign instrument sounds.
-5. Refine if desired, then export the finished mix from n-Track.
+4. Import `ntrack-import/00-full-arrangement.mid` to bring in the complete arrangement, or import the individual MIDI files in `ntrack-import/` if you want to add tracks one at a time.
+5. Open each MIDI region in n-Track's Piano Roll to edit notes, timing and velocity; assign or change instrument sounds as desired.
+6. Keep the original vocal WAV in the project, then mix and export from n-Track.
 
 ## Privacy
 
