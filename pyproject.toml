@@ -19,6 +19,7 @@ dependencies = [
 [project.optional-dependencies]
 ai = ["openai>=1.30.0"]
 audio = ["librosa>=0.10.2", "soundfile>=0.12.1", "pedalboard>=0.9.0"]
+web = ["fastapi>=0.111.0", "uvicorn[standard]>=0.30.0", "python-multipart>=0.0.9"]
 dev = ["pytest>=8.2.0", "ruff>=0.4.4"]
 
 [project.scripts]
