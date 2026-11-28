@@ -56,6 +56,13 @@ def arrange_around_vocal(
     midi = pretty_midi.PrettyMIDI(initial_tempo=bpm)
     used: set[str] = set()
     roles = (plan or {}).get("instrument_roles", {})
+    vocal_notes = analysis.get("vocal_notes", [])
+
+    def vocal_is_active(time_seconds: float) -> bool:
+        return any(
+            float(note["start"]) - 0.08 <= time_seconds <= float(note["end"]) + 0.10
+            for note in vocal_notes
+        )
 
     for raw_name in instruments:
         name = raw_name.strip().lower()
@@ -132,7 +139,7 @@ def arrange_around_vocal(
                 for index, interval in enumerate(sequence[:8]):
                     offset = index * 0.5
                     t = start + offset * beat
-                    if t < duration:
+                    if t < duration and not vocal_is_active(t):
                         pitch = 60 + ((chord_root + interval) % 12)
                         if name in {"flute", "synth"}:
                             pitch += 12
