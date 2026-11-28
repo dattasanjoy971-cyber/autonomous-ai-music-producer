@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: autonomous-ai-music-producer
+    runtime: docker
+    plan: starter
+    healthCheckPath: /
+    envVars:
+      - key: AAMP_WEB_TOKEN
+        generateValue: true
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: AAMP_MODEL
+        value: gpt-4.1
+      - key: AAMP_OUTPUT_DIR
+        value: /tmp/aamp-jobs
+      - key: AAMP_MAX_UPLOAD_BYTES
+        value: "36700160"
