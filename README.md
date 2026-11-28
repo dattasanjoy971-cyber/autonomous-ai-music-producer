@@ -39,6 +39,19 @@ aamp render output/backing.mid --soundfont /path/to/your-soundfont.sf2 --out-dir
 
 The renderer creates one WAV file per MIDI instrument track and a stereo mix using a conservative high-pass, compression, subtle reverb and limiter chain. SoundFont quality determines much of the instrument sound. This is a practical first rendering chain, not a substitute for professional listening and final mastering decisions.
 
+## Free browser-only MIDI producer (no server required)
+
+The lightweight local producer is available at [web/local.html](web/local.html). It runs in a modern browser, decodes the selected vocal locally, estimates a pitch/key profile, and generates editable Standard MIDI files using rule-based music-theory patterns. It does not upload audio, require an OpenAI key, or depend on Render/other hosting services. Tempo is entered manually; key detection is approximate. It exports a full multitrack MIDI plus individual instrument MIDI files.
+
+### Publish the free browser page
+
+- Merge the local-producer change into `main`.
+- In repository Settings → Pages → Build and deployment, choose **GitHub Actions** as the source.
+- The included `.github/workflows/pages.yml` workflow publishes the `web/` folder whenever files under `web/` change on `main`.
+- The page is then available at the repository's GitHub Pages URL, with the local producer at `/local.html`.
+
+This local version is deliberately a first milestone: it generates accompaniment MIDI and a pitch-guide track, but it is not a full generative AI model or automatic tempo/section/emotion detector.
+
 ## Android-friendly upload studio (private beta)
 
 A responsive web interface and upload API accept a vocal file, selected instruments and a production brief, then run the vocal analyzer, AI arrangement director and MIDI renderer as a background job. The browser downloads a ZIP containing the complete multitrack MIDI, a separate editable MIDI file for each instrument, an import manifest and vocal analysis. If a licensed SoundFont is configured on the server and FluidSynth is available, WAV stems and a stereo mix are included too.
@@ -61,7 +74,7 @@ See [Android connection guide](docs/ANDROID_NTRACK_CONNECTION.md) for the comple
 
 ## Current capability boundary
 
-This milestone is an AI arrangement foundation with an Android-friendly upload interface and Standard MIDI handoff. It is not yet a finished one-click commercial producer. The hosted studio is not deployed by this repository change. Persistent job storage, advanced vocal harmony/lyric/emotion intelligence, professional adaptive mastering and direct live control of n-Track Android remain future milestones. MIDI notes and General MIDI program hints are editable events; the final sound depends on the instruments selected in n-Track or the configured SoundFont renderer.
+This repository now includes both a browser-only, no-server MIDI producer and an optional hosted AI arrangement foundation with an Android-friendly MIDI handoff. It is not yet a finished one-click commercial producer. The hosted studio is not deployed by this repository change. Persistent job storage, advanced vocal harmony/lyric/emotion intelligence, professional adaptive mastering and direct live control of n-Track Android remain future milestones. MIDI notes and General MIDI program hints are editable events; the final sound depends on the instruments selected in n-Track or the configured SoundFont renderer.
 
 ## Privacy
 
