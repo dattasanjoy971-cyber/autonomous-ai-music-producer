@@ -7,7 +7,6 @@ import subprocess
 
 import numpy as np
 import pretty_midi
-import soundfile as sf
 
 
 def _render_track(midi_path: Path, soundfont: Path, wav_path: Path) -> None:
@@ -68,6 +67,11 @@ def render_midi_stems(
         raise FileNotFoundError(source)
     if not sf2.is_file():
         raise FileNotFoundError(sf2)
+
+    try:
+        import soundfile as sf
+    except ImportError as exc:
+        raise RuntimeError("Install audio dependencies: pip install -e \'.[audio]'") from exc
 
     destination.mkdir(parents=True, exist_ok=True)
     midi = pretty_midi.PrettyMIDI(str(source))
