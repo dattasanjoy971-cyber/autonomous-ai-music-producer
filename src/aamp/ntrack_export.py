@@ -45,9 +45,9 @@ def export_ntrack_midi_package(
             {
                 "file": track_path.name,
                 "track_name": instrument.name,
-                "program": instrument.program,
-                "is_drum": instrument.is_drum,
-                "note_count": len(instrument.notes),
+                "program": int(instrument.program),
+                "is_drum": bool(instrument.is_drum),
+                "note_count": int(len(instrument.notes)),
             }
         )
 
