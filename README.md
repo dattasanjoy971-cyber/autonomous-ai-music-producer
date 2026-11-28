@@ -1,48 +1,52 @@
 # Autonomous AI Music Producer
 
-An extensible music-production assistant designed to turn a musical brief into a structured arrangement and MIDI files that can be imported into **n-Track Studio on Android** or another DAW.
+**Target workflow:** you provide a vocal recording and choose the instruments; the producer analyzes the vocal and builds the backing arrangement around it. n-Track Studio remains the DAW for final editing and playback.
 
-## Current foundation (v0.1)
+## Vocal-led engine foundation (v0.2)
 
-- Generates separate MIDI tracks for chords, bass, melody and drums.
-- Includes music-theory helpers and reusable progression presets.
-- Offers an optional OpenAI-powered arrangement-planning adapter.
-- Includes automated tests and GitHub Actions checks.
-- Uses MIDI export as the first reliable bridge to n-Track.
+- Local vocal-file analysis: duration, estimated tempo, key, beat positions and pitch-note contour.
+- MIDI backing arranger that follows the detected key, tempo and vocal duration.
+- You choose the instruments; supported choices include piano, electric piano, guitar, electric guitar, strings, warm pad, organ, flute, violin, synth, bass and drums.
+- Separate MIDI tracks are created for the selected instruments.
+- Optional OpenAI production-planning adapter is available for later creative-direction integration.
 
-## Quick start
+This is an early engine milestone. The current arranger creates a structured backing sketch; it does not yet understand lyrics/emotion, detect song sections reliably, generate final audio stems, or automatically mix/master a finished record. Those are explicit next engineering stages, not completed features.
+
+## Install
 
 Requires Python 3.10 or newer.
 
 ```bash
 python -m venv .venv
-# Windows: .venv\Scripts\activate
-# macOS/Linux: source .venv/bin/activate
-pip install -e ".[dev,ai]"
-aamp compose --key "F# minor" --bpm 96 --bars 8 --out output/demo.mid
+pip install -e ".[dev,audio,ai]"
 ```
 
-## Import into n-Track
-
-1. Generate a MIDI file.
-2. Transfer it to your Android device.
-3. Open a project in n-Track Studio and use its MIDI/file import workflow.
-4. Assign instruments and edit the arrangement in n-Track.
-5. Export the mix from n-Track.
-
-Exact import menus vary by n-Track version. A direct live-control API for n-Track Android is not implemented.
-
-## CLI
+## Vocal-led arrangement command
 
 ```bash
-aamp compose --key "F# minor" --bpm 96 --bars 8 --style emotional --out output/song.mid
+aamp arrange ./my-vocal.wav --instruments "piano,guitar,bass,drums,pad" --out output/backing.mid
+```
+
+The command analyzes the vocal locally, saves a JSON analysis report, and creates a multi-track MIDI backing arrangement. Import the original vocal audio and generated MIDI into n-Track Studio; assign suitable instruments to MIDI tracks. MIDI contains notes and instrument program hints, not rendered audio recordings.
+
+## n-Track workflow
+
+1. Record or export your dry vocal as WAV.
+2. Run the vocal-led arrange command and choose the instruments you want.
+3. Transfer the vocal WAV and generated MIDI to Android.
+4. Import both into n-Track Studio, assign sounds, then refine the arrangement.
+5. Export the finished mix from n-Track.
+
+Direct live control of n-Track Android and a hosted upload interface are not implemented yet.
+
+## Optional AI plan
+
+```bash
 aamp plan "Emotional Bangla pop, intimate verse and energetic chorus"
 ```
 
-The optional `plan` command requires the `ai` extra and `OPENAI_API_KEY`. API usage may incur separate charges; a ChatGPT subscription does not include API credits.
+This requires the `ai` extra and `OPENAI_API_KEY`. API usage may incur separate charges; a ChatGPT subscription does not include API credits.
 
-## Safety and status
+## Privacy and safety
 
-This is an early, testable foundation—not yet a fully autonomous producer. Vocal transcription, vocal-aware composition, full audio rendering, and automatic mixing/mastering are not implemented yet. AI plans are advisory JSON and are not executed as code.
-
-Never commit API keys or private audio. Store credentials in environment variables or GitHub Actions Secrets.
+Vocal analysis in the CLI runs locally on the machine where you execute it. Do not commit vocal recordings, API keys or private project files to GitHub. Store credentials in environment variables or GitHub Actions Secrets.
