@@ -66,3 +66,17 @@ def plan(brief: str) -> None:
         create_arrangement_plan(sample, instruments, style=brief),
         ensure_ascii=False, indent=2,
     ))
+
+
+@app.command()
+def render(
+    midi: Path = typer.Argument(..., exists=True, readable=True),
+    soundfont: Path = typer.Option(..., exists=True, readable=True, help="Path to a licensed .sf2 SoundFont."),
+    out_dir: Path = typer.Option(Path("output/rendered")),
+) -> None:
+    """Render MIDI tracks to separate WAV stems and create an automatic master mix."""
+    from aamp.audio_renderer import render_midi_stems
+
+    result = render_midi_stems(midi, soundfont, out_dir)
+    print(f"[green]Rendered {result['stem_count']} audio stems.[/green]")
+    print(f"[green]Mastered mix:[/green] {result['mix']}")
