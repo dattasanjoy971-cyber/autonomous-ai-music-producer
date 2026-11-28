@@ -53,6 +53,7 @@ def _run_production(job_id: str, vocal_path: Path, instruments: list[str], style
         from aamp.vocal_analyzer import analyze_vocal
         from aamp.ai_director import create_arrangement_plan
         from aamp.arranger import arrange_around_vocal
+        from aamp.ntrack_export import export_ntrack_midi_package
 
         analysis = analyze_vocal(vocal_path)
         JOBS[job_id]["status"] = "composing"
@@ -64,7 +65,15 @@ def _run_production(job_id: str, vocal_path: Path, instruments: list[str], style
         midi_path = arrange_around_vocal(
             analysis, instruments, job_dir / "backing-arrangement.mid", plan=plan
         )
-        output_files = [midi_path, job_dir / "vocal-analysis.json"]
+        ntrack_files = export_ntrack_midi_package(
+            midi_path, job_dir / "ntrack-import"
+        )
+        output_files = [
+            midi_path,
+            job_dir / "vocal-analysis.json",
+            *ntrack_files,
+        ]
+        audio_rendered = False
         soundfont = os.getenv("AAMP_SOUNDFONT")
         if soundfont and Path(soundfont).is_file() and shutil.which("fluidsynth"):
             JOBS[job_id]["status"] = "rendering_audio"
@@ -73,6 +82,7 @@ def _run_production(job_id: str, vocal_path: Path, instruments: list[str], style
             rendered = render_midi_stems(midi_path, soundfont, job_dir / "audio")
             output_files.extend(Path(item) for item in rendered["stems"])
             output_files.append(Path(rendered["mix"]))
+            audio_rendered = True
 
         bundle = job_dir / "producer-output.zip"
         with zipfile.ZipFile(bundle, "w", compression=zipfile.ZIP_DEFLATED) as archive:
@@ -84,7 +94,8 @@ def _run_production(job_id: str, vocal_path: Path, instruments: list[str], style
                 "key": analysis["key"],
                 "tempo_bpm": analysis["tempo_bpm"],
                 "duration_seconds": analysis["duration_seconds"],
-                "audio_rendered": len(output_files) > 2,
+                "audio_rendered": audio_rendered,
+                "midi_tracks_exported": len(ntrack_files) - 2,
                 "download": f"/api/jobs/{job_id}/download",
             }
         )
