@@ -2,7 +2,7 @@ services:
   - type: web
     name: autonomous-ai-music-producer
     runtime: docker
-    plan: starter
+    plan: free
     healthCheckPath: /
     envVars:
       - key: AAMP_WEB_TOKEN
