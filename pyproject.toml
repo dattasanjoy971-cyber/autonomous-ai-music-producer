@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "autonomous-ai-music-producer"
-version = "0.1.0"
-description = "An extensible AI-assisted music production engine that exports MIDI for DAWs such as n-Track Studio."
+version = "0.2.0"
+description = "Vocal-led AI music arrangement engine with MIDI export for DAWs such as n-Track Studio."
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
@@ -18,7 +18,7 @@ dependencies = [
 
 [project.optional-dependencies]
 ai = ["openai>=1.30.0"]
-audio = ["pedalboard>=0.9.0", "soundfile>=0.12.1"]
+audio = ["librosa>=0.10.2", "soundfile>=0.12.1", "pedalboard>=0.9.0"]
 dev = ["pytest>=8.2.0", "ruff>=0.4.4"]
 
 [project.scripts]
