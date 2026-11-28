@@ -37,7 +37,7 @@ def analyze_vocal(audio_path: str | Path) -> dict:
     _, tonic_pc, mode = max(profiles, key=lambda item: item[0])
     names = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]
 
-    f0, voiced_flag, voiced_prob = librosa.pyin(
+    f0, _, voiced_prob = librosa.pyin(
         y, fmin=librosa.note_to_hz("C2"), fmax=librosa.note_to_hz("C7"),
         sr=sr, frame_length=2048, hop_length=256
     )
