@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>AAMP Local MIDI Producer</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#0b1020;color:#f4f6fb}*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#203451,#0b1020 60%);min-height:100vh}main{max-width:820px;margin:auto;padding:24px 16px 50px}.brand{font-size:12px;letter-spacing:2px;color:#a8c7ff;font-weight:800}h1{font-size:clamp(28px,7vw,42px);line-height:1.08;margin:12px 0}p{color:#b6c3d8;line-height:1.55}.panel{background:#141f32;border:1px solid #30415e;border-radius:16px;padding:18px;margin:16px 0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}@media(min-width:620px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}label{display:block;font-weight:650;margin:12px 0 7px}.choice{display:flex;align-items:center;gap:8px;background:#0d1728;border:1px solid #2c3b56;border-radius:10px;padding:10px;font-size:14px}input[type=file],input[type=number],select{width:100%;background:#0d1728;color:#fff;border:1px solid #40516d;border-radius:9px;padding:12px}button,.download{display:inline-block;border:0;border-radius:10px;padding:13px 16px;background:#a8c7ff;color:#081326;font-weight:800;text-decoration:none;cursor:pointer;margin-top:12px}button:disabled{opacity:.5}.secondary{background:#253752;color:#e5efff}.downloads{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.downloads a{display:block;text-align:center;background:#253752;color:#e5efff;border-radius:9px;padding:10px;text-decoration:none;font-size:13px}.status{white-space:pre-wrap;background:#0b1728;border-radius:10px;padding:13px;margin-top:12px;color:#d4e2f8}.hint{font-size:13px;color:#93a7c5}.bar{height:8px;background:#263a56;border-radius:20px;overflow:hidden}.bar span{display:block;height:100%;width:0;background:#a8c7ff}.pill{display:inline-block;border:1px solid #526987;border-radius:20px;padding:3px 9px;font-size:12px;color:#c5d8f6}
+</style>
+</head>
+<body><main>
+<div class="brand">AAMP · LOCAL / NO SERVER MODE</div>
+<h1>Your vocal.<br>Editable MIDI arrangement.</h1>
+<p>This version runs in your browser. Your audio stays on your device. It creates Standard MIDI files you can import into n-Track Studio. No Render account, OpenAI API key or paid hosting is needed.</p>
+<section class="panel">
+<strong>1 · Select your vocal</strong>
+<label for="vocal">Vocal audio file (WAV, MP3, M4A, FLAC or OGG supported by your browser)</label>
+<input id="vocal" type="file" accept="audio/*">
+<p class="hint">Best results: a clean, single lead vocal. Audio decoding depends on your browser's supported formats.</p>
+<div class="grid">
+<div><label for="bpm">Tempo (BPM)</label><input id="bpm" type="number" min="50" max="200" value="100"></div>
+<div><label for="key">Key</label><select id="key"><option value="auto">Auto-detect</option><option>C major</option><option>A minor</option><option>G major</option><option>E minor</option><option>D major</option><option>B minor</option><option>A major</option><option>F# minor</option><option>E major</option><option>C# minor</option><option>F major</option><option>D minor</option><option>Bb major</option><option>G minor</option><option>Eb major</option><option>C minor</option></select></div>
+</div>
+<label>2 · Choose arrangement tracks</label>
+<div class="grid" id="tracks">
+<label class="choice"><input type="checkbox" value="piano" checked> Piano chords</label>
+<label class="choice"><input type="checkbox" value="guitar" checked> Guitar strums</label>
+<label class="choice"><input type="checkbox" value="pad" checked> Warm pad</label>
+<label class="choice"><input type="checkbox" value="bass" checked> Bass</label>
+<label class="choice"><input type="checkbox" value="drums" checked> Drums</label>
+<label class="choice"><input type="checkbox" value="arp"> Arpeggio</label>
+<label class="choice"><input type="checkbox" value="strings"> Strings</label>
+<label class="choice"><input type="checkbox" value="vocal-guide"> Vocal melody guide</label>
+</div>
+<button id="make">Analyze vocal & create MIDI</button>
+<div class="bar" style="margin-top:14px"><span id="progress"></span></div>
+<div id="status" class="status" aria-live="polite">Ready. Choose a vocal recording to begin.</div>
+</section>
+<section class="panel" id="results" hidden>
+<strong>3 · Your MIDI files</strong>
+<p id="summary"></p>
+<div id="downloads" class="downloads"></div>
+<p class="hint">Import 00-full-arrangement.mid for all tracks, or import each instrument MIDI separately in n-Track. Double-tap a MIDI part to edit notes in Piano Roll. The generated MIDI uses General MIDI instrument hints; assign your preferred sounds in n-Track.</p>
+</section>
+<section class="panel">
+<strong>What this local version can and cannot do</strong>
+<ul class="hint">
+<li>Analyzes audio locally in your browser and estimates vocal pitch/key.</li>
+<li>Creates editable chord, bass, drum and accompaniment MIDI tracks.</li>
+<li>Exports one multitrack MIDI and separate files for selected instruments.</li>
+<li>Does not upload your vocal or use a cloud AI model.</li>
+<li>This is a first-pass rule-based producer, not a full creative AI director. Chords and groove are generated from music-theory patterns; listen and refine them in n-Track.</li>
+<li>Automatic tempo estimation is approximate. You can set BPM manually for a better fit.</li>
+</ul>
+</section>
+</main>
+<script>
+const el=id=>document.getElementById(id);
+const names=['C','C#','D','Eb','E','F','F#','G','Ab','A','Bb','B'];
+const keys=['C major','G major','D major','A major','E major','F major','Bb major','Eb major','A minor','E minor','B minor','F# minor','C# minor','D minor','G minor','C minor'];
+const pcScale=(root,minor)=>minor?[0,2,3,5,7,8,10].map(x=>(root+x)%12):[0,2,4,5,7,9,11].map(x=>(root+x)%12);
+function detectPitch(buf,sr,start,dur){const a=Math.max(0,Math.floor(start*sr)),n=Math.min(Math.floor(dur*sr),buf.length-a);if(n<2048)return null;const step=Math.max(1,Math.floor(n/4096)),x=[];for(let i=0;i<n;i+=step)x.push(buf[a+i]);let rms=0;for(const v of x)rms+=v*v;rms=Math.sqrt(rms/x.length);if(rms<0.008)return null;const minLag=Math.floor(sr/step/900),maxLag=Math.min(Math.floor(sr/step/70),Math.floor(x.length/2));let best=-1,bestLag=0;for(let lag=minLag;lag<=maxLag;lag++){let c=0,e1=0,e2=0;for(let i=0;i<x.length-lag;i+=2){const p=x[i],q=x[i+lag];c+=p*q;e1+=p*p;e2+=q*q}const score=c/Math.sqrt((e1*e2)||1);if(score>best){best=score;bestLag=lag}}if(best<0.55||!bestLag)return null;const hz=sr/step/bestLag;if(hz<65||hz>1000)return null;return Math.round(69+12*Math.log2(hz/440))}
+function analyse(audio,sr){const hop=.12,notes=[],hist=Array(12).fill(0);for(let t=0;t<audio.length/sr;t+=hop){const p=detectPitch(audio,sr,t,.09);if(p!==null){notes.push({t,p});hist[((p%12)+12)%12]++}}let best=null,bestScore=-1;for(const k of keys){const minor=k.endsWith('minor'),root=names.indexOf(k.split(' ')[0]);const scale=pcScale(root,minor);let score=0;for(let i=0;i<12;i++)score+=hist[i]*(scale.includes(i)?1:.12);if(score>bestScore){bestScore=score;best=k}}return {notes,key:best||'C major',duration:audio.length/sr,voiced:notes.length}}
+function vlq(n){n=Math.max(0,Math.floor(n));let b=[n&127];while((n>>=7)){b.unshift((n&127)|128)}return b}
+function be32(n){return [(n>>>24)&255,(n>>>16)&255,(n>>>8)&255,n&255]}
+function ascii(s){return [...s].map(c=>c.charCodeAt(0))}
+function chunk(tag,data){return [...ascii(tag),...be32(data.length),...data]}
+function makeTrack(events,name,bpm){const ev=[];ev.push({t:0,b:[255,3,...vlq(name.length),...ascii(name)]});events.forEach(e=>{ev.push({t:Math.max(0,Math.round(e.start*960)),b:[0x90,e.pitch,e.velocity]});ev.push({t:Math.max(0,Math.round(e.end*960)),b:[0x80,e.pitch,0]})});ev.sort((a,b)=>a.t-b.t);const out=[];let last=0;for(const e of ev){out.push(...vlq(e.t-last),...e.b);last=e.t}out.push(0,255,47,0);return chunk('MTrk',out)}
+function midiFile(tracks,bpm){const mpqn=Math.round(60000000/bpm),tempo=chunk('MTrk',[0,255,81,3,(mpqn>>16)&255,(mpqn>>8)&255,mpqn&255,0,255,47,0]);return new Uint8Array([...chunk('MThd',[0,1,...[(tracks.length+1)>>8,(tracks.length+1)&255],3,192]),...tempo,...tracks.flatMap(t=>makeTrack(t.notes,t.name,bpm))])}
+function add(ns,p,s,e,v=82){if(e>s)ns.push({pitch:Math.max(0,Math.min(127,p)),start:s,end:e,velocity:Math.max(1,Math.min(127,v))})}
+function build(name,bpm,dur,key,selected,analysis){const minor=key.endsWith('minor'),root=names.indexOf(key.split(' ')[0]),sc=pcScale(root,minor),prog=minor?[0,5,2,6]:[0,4,5,3],q=minor?[[0,3,7],[0,3,7],[0,4,7],[0,3,7]]:[[0,4,7],[0,4,7],[0,3,7],[0,4,7]],beat=60/bpm,bar=beat*4,bars=Math.ceil(dur/bar),tracks=[];
+function track(n){const t={name:n,notes:[]};tracks.push(t);return t}
+for(const n of selected){const t=track(n==='vocal-guide'?'Vocal melody guide':n[0].toUpperCase()+n.slice(1));for(let b=0;b<bars;b++){const st=b*bar,rt=(root+prog[b%4])%12,ints=q[b%4],en=Math.min(dur,st+bar);
+if(n==='piano'||n==='pad'||n==='strings'){for(const it of ints)add(t.notes,48+rt+it,st+(n==='piano'?0:.02),Math.min(en,st+bar*(n==='piano'?.78:.98)),n==='pad'?48:76)}
+if(n==='guitar'){for(let beatNo=0;beatNo<4;beatNo++)for(const it of ints)add(t.notes,55+rt+it,st+beatNo*beat+it*.001,Math.min(dur,st+beatNo*beat+.28),beatNo%2?52:70)}
+if(n==='bass'){for(let beatNo=0;beatNo<4;beatNo+=2){add(t.notes,36+rt,st+beatNo*beat,Math.min(dur,st+beatNo*beat+beat*.8),88);add(t.notes,43+rt,st+(beatNo+1)*beat,Math.min(dur,st+(beatNo+1)*beat+beat*.55),67)}}
+if(n==='arp'){for(let i=0;i<8;i++){const it=ints[i%3];add(t.notes,72+rt+it,st+i*beat/2,Math.min(dur,st+i*beat/2+beat*.28),55)}}
+if(n==='drums'){for(let beatNo=0;beatNo<4;beatNo++){if(beatNo%2===0)add(t.notes,36,st+beatNo*beat,Math.min(dur,st+beatNo*beat+.1),92);else add(t.notes,38,st+beatNo*beat,Math.min(dur,st+beatNo*beat+.1),82);add(t.notes,42,st+beatNo*beat,Math.min(dur,st+beatNo*beat+.05),48);add(t.notes,42,st+(beatNo+.5)*beat,Math.min(dur,st+(beatNo+.5)*beat+.04),38)}}
+if(n==='vocal-guide'){const seg=analysis.notes.filter(x=>x.t>=st&&x.t<en);for(let i=0;i<seg.length;i++){const x=seg[i],next=seg[i+1],start=Math.max(st,Math.round(x.t/beat)*beat);add(t.notes,x.p,start,Math.min(dur,next?Math.max(start+.08,next.t):start+beat*.75),70)}}
+}}
+return tracks}
+function download(data,filename){const blob=new Blob([data],{type:'audio/midi'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500)}
+el('make').addEventListener('click',async()=>{const file=el('vocal').files[0];if(!file){el('status').textContent='Please select a vocal file.';return}const btn=el('make');btn.disabled=true;el('progress').style.width='12%';el('status').textContent='Reading audio locally…';try{const ctx=new (window.AudioContext||window.webkitAudioContext)();const raw=await file.arrayBuffer();el('progress').style.width='35%';const decoded=await ctx.decodeAudioData(raw);const mono=new Float32Array(decoded.length);for(let c=0;c<decoded.numberOfChannels;c++){const ch=decoded.getChannelData(c);for(let i=0;i<ch.length;i++)mono[i]+=ch[i]/decoded.numberOfChannels}el('status').textContent='Analyzing pitch and key on this device…';el('progress').style.width='55%';const analysis=analyse(mono,decoded.sampleRate);const bpm=Math.max(50,Math.min(200,Number(el('bpm').value)||100));const key=el('key').value==='auto'?analysis.key:el('key').value;const selected=[...document.querySelectorAll('#tracks input:checked')].map(x=>x.value);if(!selected.length)throw new Error('Select at least one arrangement track.');el('progress').style.width='75%';const tracks=build('AAMP',bpm,analysis.duration,key,selected,analysis);const full=midiFile(tracks,bpm);const container=el('downloads');container.replaceChildren();const addLink=(label,data,filename)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'audio/midi'}));a.download=filename;a.textContent=label;container.append(a)};addLink('00 · Full arrangement MIDI',full,'00-full-arrangement.mid');tracks.forEach((t,i)=>addLink((i+1).toString().padStart(2,'0')+' · '+t.name,midiFile([t],bpm),(i+1).toString().padStart(2,'0')+'-'+t.name.toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.mid'));el('summary').textContent='Estimated key: '+analysis.key+' · Selected key: '+key+' · Tempo: '+bpm+' BPM · Length: '+analysis.duration.toFixed(1)+' sec · Detected pitch frames: '+analysis.voiced+'. Key estimation is a guide; adjust if it sounds wrong.';el('results').hidden=false;el('status').textContent='Done. Your MIDI files were created locally; the vocal was not uploaded.';el('progress').style.width='100%';await ctx.close()}catch(e){el('status').textContent='Could not analyze this file: '+e.message+' Try a WAV file or a shorter recording.';el('progress').style.width='0%'}finally{btn.disabled=false}});
+</script></body></html>
