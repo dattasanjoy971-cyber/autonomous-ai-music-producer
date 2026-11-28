@@ -1,16 +1,16 @@
 # Autonomous AI Music Producer
 
-**Target workflow:** you provide a vocal recording and choose the instruments; the producer analyzes the vocal and builds the backing arrangement around it. n-Track Studio remains the DAW for final editing and playback.
+**Target workflow:** you provide a vocal recording and choose the instruments and broad style; the producer analyzes the vocal and builds an executable backing arrangement around it. n-Track Studio remains the DAW for final editing and playback.
 
-## Vocal-led engine foundation (v0.2)
+## Vocal-led AI director milestone
 
-- Local vocal-file analysis: duration, estimated tempo, key, beat positions and pitch-note contour.
-- MIDI backing arranger that follows the detected key, tempo and vocal duration.
-- You choose the instruments; supported choices include piano, electric piano, guitar, electric guitar, strings, warm pad, organ, flute, violin, synth, bass and drums.
-- Separate MIDI tracks are created for the selected instruments.
-- Optional OpenAI production-planning adapter is available for later creative-direction integration.
+- Local vocal analysis extracts duration, estimated tempo, key, beat positions and a pitch-note contour.
+- The optional hosted AI director receives a compact feature summary (not the raw vocal recording) and the selected instruments.
+- It returns a strict, validated, bar-by-bar arrangement plan: song sections, chord roots and qualities, energy/dynamics, and instrument roles.
+- The MIDI arranger executes that plan into separate instrument tracks, rather than merely printing AI suggestions.
+- Supported instrument choices include piano, electric piano, guitar, electric guitar, strings, warm pad, organ, flute, violin, synth, bass and drums.
 
-This is an early engine milestone. The current arranger creates a structured backing sketch; it does not yet understand lyrics/emotion, detect song sections reliably, generate final audio stems, or automatically mix/master a finished record. Those are explicit next engineering stages, not completed features.
+The AI director requires an OpenAI API key and API usage may incur separate charges. The API key belongs in a secure runtime environment variable named `OPENAI_API_KEY`; never commit it to GitHub or paste it into chat. The default model can be changed with `AAMP_MODEL`.
 
 ## Install
 
@@ -21,32 +21,26 @@ python -m venv .venv
 pip install -e ".[dev,audio,ai]"
 ```
 
-## Vocal-led arrangement command
+## Vocal-led AI arrangement
 
 ```bash
-aamp arrange ./my-vocal.wav --instruments "piano,guitar,bass,drums,pad" --out output/backing.mid
+aamp arrange ./my-vocal.wav --instruments "piano,guitar,bass,drums,pad" --style "emotional Bangla pop, intimate verse, wide cinematic chorus"
 ```
 
-The command analyzes the vocal locally, saves a JSON analysis report, and creates a multi-track MIDI backing arrangement. Import the original vocal audio and generated MIDI into n-Track Studio; assign suitable instruments to MIDI tracks. MIDI contains notes and instrument program hints, not rendered audio recordings.
+The command analyzes the vocal locally, sends only compact timing/pitch features to the AI director, validates its structured song plan, and renders a multi-track MIDI backing arrangement. Import the original vocal WAV and generated MIDI into n-Track Studio, then assign sounds to the MIDI tracks.
+
+## Current capability boundary
+
+This milestone is a meaningful AI arrangement foundation, not yet a finished one-click commercial producer. MIDI notes and General MIDI program hints are not rendered instrument audio. High-quality audio stems, vocal-aware harmony inference beyond the model's plan, lyric/emotion understanding, final automatic mixing/mastering, a hosted Android upload interface, and direct live control of n-Track Android are not implemented yet. These must be built and tested before claiming finished audio production.
 
 ## n-Track workflow
 
 1. Record or export your dry vocal as WAV.
-2. Run the vocal-led arrange command and choose the instruments you want.
+2. Run the AI arrangement command and choose the instruments and broad style.
 3. Transfer the vocal WAV and generated MIDI to Android.
-4. Import both into n-Track Studio, assign sounds, then refine the arrangement.
-5. Export the finished mix from n-Track.
+4. Import both into n-Track Studio and assign instrument sounds.
+5. Refine if desired, then export the finished mix from n-Track.
 
-Direct live control of n-Track Android and a hosted upload interface are not implemented yet.
+## Privacy
 
-## Optional AI plan
-
-```bash
-aamp plan "Emotional Bangla pop, intimate verse and energetic chorus"
-```
-
-This requires the `ai` extra and `OPENAI_API_KEY`. API usage may incur separate charges; a ChatGPT subscription does not include API credits.
-
-## Privacy and safety
-
-Vocal analysis in the CLI runs locally on the machine where you execute it. Do not commit vocal recordings, API keys or private project files to GitHub. Store credentials in environment variables or GitHub Actions Secrets.
+Vocal analysis runs locally. The AI director receives derived timing/pitch features and selected production preferences, not the original audio file. Do not commit vocal recordings, API keys or private project files to GitHub.
