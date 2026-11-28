@@ -12,4 +12,4 @@ def test_melodic_fill_stays_out_of_detected_vocal_phrases(tmp_path):
     }
     output = arrange_around_vocal(analysis, ["flute"], tmp_path / "fills.mid")
     midi = pretty_midi.PrettyMIDI(str(output))
-    assert midi.instruments[0].notes == []
+    assert midi.instruments == []
