@@ -68,15 +68,15 @@ def render_midi_stems(
     if not sf2.is_file():
         raise FileNotFoundError(sf2)
 
-    try:
-        import soundfile as sf
-    except ImportError as exc:
-        raise RuntimeError("Install audio dependencies: pip install -e \'.[audio]'") from exc
-
     destination.mkdir(parents=True, exist_ok=True)
     midi = pretty_midi.PrettyMIDI(str(source))
     if not midi.instruments:
         raise ValueError("The MIDI file contains no instrument tracks.")
+
+    try:
+        import soundfile as sf
+    except ImportError as exc:
+        raise RuntimeError("Install audio dependencies: pip install -e \'.[audio]'") from exc
 
     rendered: list[tuple[str, Path]] = []
     tempo_changes = midi.get_tempo_changes()[1]
