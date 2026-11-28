@@ -22,9 +22,16 @@ Target device reported by user: n-Track Studio 11.0.0 Build 11600, Android.
 3. The official Android manual documents instrument/MIDI tracks, MIDI import, Piano Roll editing, and editing note velocity and other MIDI events.
    Source: https://www.ntrack.com/help/manual.html?platform=android
 
+## Platform evidence and exact-build caveat
+
+The official n-Track Studio 11 product page labels the AI Assistant as a Suite/Suite+ feature but does not list Android in a platform-compatibility statement for the assistant. The same page explicitly lists Windows x64/Arm64 and iOS 13+ for AI MixSplit; that platform list is for MixSplit, not proof of the AI Assistant's platform support. The official page demonstrates JavaScript automation commands, but does not say those commands are exposed on Android. Source: https://db2.ntrack.com/
+
+The official support page currently identifies v11.0.0 Build 11609 as the latest version. The user's installed build is 11600, so exact-build testing should be repeated on 11609 if the Android update is available. Source: https://db2.ntrack.com/support.php
+
 ## Not yet established
 
-- Whether the JavaScript Console and AI Assistant are included/enabled in the Android app build 11.0.0 Build 11600.
+- Whether the JavaScript Console and AI Assistant are included/enabled in Android at all; the public documentation does not confirm this, and the product-page AI Assistant example is not labelled Android-specific.
+- Whether build 11609 (the version currently identified as latest on the support page) changes Android feature availability compared with the user's build 11600.
 - Whether the public product-page JavaScript API examples are supported on Android or are desktop-only.
 - The complete supported MIDI API for creating parts and writing note events (including timing, duration, velocity, channel and part placement).
 - A supported way for a third-party AAMP component to register a persistent in-app `AI ARRANGE` button/command inside n-Track Android.
