@@ -51,9 +51,9 @@ def _add_counter_melody(
     """Place short answer phrases in detected gaps between lead-vocal notes."""
     notes = sorted(vocal_notes, key=lambda item: float(item["start"]))
     for previous, following in zip(notes, notes[1:]):
-        gap_start = float(previous["end"]) + 0.06
-        gap_end = float(following["start"]) - 0.06
-        if gap_end - gap_start < 0.22:
+        gap_start = float(previous["end"]) + 0.12
+        gap_end = float(following["start"]) - 0.12
+        if gap_end - gap_start < 0.24:
             continue
         pitch = int(previous["pitch"]) + transpose
         if pitch > 88:
