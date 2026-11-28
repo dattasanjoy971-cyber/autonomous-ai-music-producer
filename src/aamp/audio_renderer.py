@@ -75,11 +75,13 @@ def render_midi_stems(
         raise ValueError("The MIDI file contains no instrument tracks.")
 
     rendered: list[tuple[str, Path]] = []
+    tempo_changes = midi.get_tempo_changes()[1]
+    initial_tempo = float(tempo_changes[0]) if len(tempo_changes) else 120.0
     for index, instrument in enumerate(midi.instruments, start=1):
         safe_name = "".join(
             char.lower() if char.isalnum() else "-" for char in instrument.name
         ).strip("-") or f"instrument-{index}"
-        track_midi = pretty_midi.PrettyMIDI(initial_tempo=midi.estimate_tempo())
+        track_midi = pretty_midi.PrettyMIDI(initial_tempo=initial_tempo)
         track_midi.instruments.append(instrument)
         midi_path = destination / f"{index:02d}-{safe_name}.mid"
         wav_path = destination / f"{index:02d}-{safe_name}.wav"
