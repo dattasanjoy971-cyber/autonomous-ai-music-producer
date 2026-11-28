@@ -1,4 +1,4 @@
-"""Render an executable bar-by-bar arrangement plan as multi-track MIDI."""
+"""Render an executable vocal-aware arrangement plan as editable MIDI tracks."""
 from __future__ import annotations
 
 from pathlib import Path
@@ -30,13 +30,45 @@ QUALITY_INTERVALS = {
 }
 
 
+def _add_note(track: pretty_midi.Instrument, pitch: int, start: float,
+              end: float, velocity: int, duration: float) -> None:
+    """Append a bounded MIDI note without creating zero-length events."""
+    start = max(0.0, start)
+    end = min(duration, end)
+    if end > start:
+        track.notes.append(pretty_midi.Note(
+            velocity=max(1, min(127, velocity)),
+            pitch=max(0, min(127, pitch)),
+            start=start,
+            end=end,
+        ))
+
+
+def _add_counter_melody(
+    track: pretty_midi.Instrument, vocal_notes: list[dict],
+    duration: float, velocity: int, transpose: int = 7,
+) -> None:
+    """Place short answer phrases in detected gaps between lead-vocal notes."""
+    notes = sorted(vocal_notes, key=lambda item: float(item["start"]))
+    for previous, following in zip(notes, notes[1:]):
+        gap_start = float(previous["end"]) + 0.06
+        gap_end = float(following["start"]) - 0.06
+        if gap_end - gap_start < 0.22:
+            continue
+        pitch = int(previous["pitch"]) + transpose
+        if pitch > 88:
+            pitch -= 12
+        note_end = min(gap_end, gap_start + 0.34)
+        _add_note(track, pitch, gap_start, note_end, velocity, duration)
+
+
 def arrange_around_vocal(
     analysis: dict,
     instruments: list[str],
     output: str | Path,
     plan: dict | None = None,
 ) -> Path:
-    """Render the AI bar plan, or a conservative fallback, around the lead vocal."""
+    """Execute the AI bar plan into editable, named MIDI instrument tracks."""
     if not instruments:
         raise ValueError("Tell the producer which instruments you want to use.")
     tonic, mode = parse_key(str(analysis["key"]))
@@ -85,7 +117,9 @@ def arrange_around_vocal(
             if start >= duration:
                 break
             spec = bar_plan[bar] if bar_plan else {}
-            chord_root = int(spec.get("chord_root", (root + fallback_offsets[bar % 4]) % 12))
+            chord_root = int(spec.get(
+                "chord_root", (root + fallback_offsets[bar % 4]) % 12
+            ))
             quality = str(spec.get("chord_quality", mode)).lower()
             if quality not in QUALITY_INTERVALS:
                 quality = "minor" if mode == "minor" else "major"
@@ -96,41 +130,44 @@ def arrange_around_vocal(
             if name in DRUM_ALIASES:
                 kick_velocity = int(55 + energy * 55)
                 snare_velocity = int(45 + energy * 45)
-                kick_beats = (0, 2) if role != "half-time" else (0, 2)
-                snare_beats = (1, 3) if role != "half-time" else (2,)
-                for beat_index in kick_beats:
-                    t = start + beat_index * beat
-                    if t < duration:
-                        track.notes.append(pretty_midi.Note(
-                            velocity=kick_velocity, pitch=36, start=t,
-                            end=min(t + 0.12, duration)
-                        ))
+                for beat_index in (0, 2):
+                    _add_note(track, 36, start + beat_index * beat,
+                              start + beat_index * beat + 0.12,
+                              kick_velocity, duration)
+                snare_beats = (2,) if role == "half-time" else (1, 3)
                 for beat_index in snare_beats:
-                    t = start + beat_index * beat
-                    if t < duration:
-                        track.notes.append(pretty_midi.Note(
-                            velocity=snare_velocity, pitch=38, start=t,
-                            end=min(t + 0.12, duration)
-                        ))
+                    _add_note(track, 38, start + beat_index * beat,
+                              start + beat_index * beat + 0.12,
+                              snare_velocity, duration)
                 for eighth in range(8):
                     t = start + eighth * beat / 2
-                    if t < duration:
-                        track.notes.append(pretty_midi.Note(
-                            velocity=max(25, int(24 + energy * 30)), pitch=42,
-                            start=t, end=min(t + 0.06, duration)
-                        ))
+                    _add_note(track, 42, t, t + 0.06,
+                              max(25, int(24 + energy * 30)), duration)
+                # A restrained fill on every fourth bar adds section punctuation.
+                if (bar + 1) % 4 == 0 and energy > 0.55:
+                    for step, pitch in enumerate((45, 47, 50, 47)):
+                        t = start + (3 + step * 0.22) * beat
+                        _add_note(track, pitch, t, t + 0.09,
+                                  int(38 + energy * 35), duration)
                 continue
 
             if name == "bass" or role == "bass":
-                pitch = 36 + chord_root
+                root_pitch = 36 + chord_root
                 pattern = (0, 2) if energy < 0.55 else (0, 1.5, 2, 3)
-                for offset in pattern:
+                for index, offset in enumerate(pattern):
+                    pitch = root_pitch if index % 2 == 0 else root_pitch + 7
                     t = start + offset * beat
-                    if t < duration:
-                        track.notes.append(pretty_midi.Note(
-                            velocity=velocity, pitch=pitch,
-                            start=t, end=min(t + beat * 0.72, duration)
-                        ))
+                    _add_note(track, pitch, t, t + beat * 0.72,
+                              velocity, duration)
+                continue
+
+            if role in {"counter-melody", "countermelody", "answer"} or (
+                name in {"flute", "violin"} and vocal_notes
+            ):
+                _add_counter_melody(
+                    track, vocal_notes, duration, max(35, velocity - 8),
+                    transpose=7 if name != "violin" else 12,
+                )
                 continue
 
             intervals = QUALITY_INTERVALS[quality]
@@ -143,17 +180,23 @@ def arrange_around_vocal(
                         pitch = 60 + ((chord_root + interval) % 12)
                         if name in {"flute", "synth"}:
                             pitch += 12
-                        track.notes.append(pretty_midi.Note(
-                            velocity=max(35, velocity - 12), pitch=pitch,
-                            start=t, end=min(t + beat * 0.38, duration)
-                        ))
+                        _add_note(track, pitch, t, t + beat * 0.38,
+                                  max(35, velocity - 12), duration)
+            elif name in {"guitar", "electric guitar"} or role == "strum":
+                # Lightly staggered chord attacks create a playable strum pattern.
+                for beat_index in (0, 1, 2, 3):
+                    for string_index, interval in enumerate(intervals):
+                        t = start + beat_index * beat + string_index * 0.035
+                        _add_note(track, 48 + ((chord_root + interval) % 12),
+                                  t, t + beat * 0.28,
+                                  max(30, velocity - (8 if beat_index % 2 else 0)),
+                                  duration)
             else:
                 octave = 3 if name in {"pad", "strings"} else 4
                 for interval in intervals:
                     pitch = (octave + 1) * 12 + ((chord_root + interval) % 12)
-                    track.notes.append(pretty_midi.Note(
-                        velocity=velocity, pitch=pitch, start=start, end=end
-                    ))
+                    _add_note(track, pitch, start, end, velocity, duration)
+        track.notes.sort(key=lambda note: (note.start, note.pitch))
         midi.instruments.append(track)
 
     destination = Path(output)
